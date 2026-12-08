@@ -5,6 +5,7 @@ weather/geocode responses for an hour (best effort on serverless).
 """
 
 import os
+import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -30,11 +31,11 @@ def _env_list(name: str, default: str = "") -> list[str]:
 
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or ("dev-only-insecure-key" if DEBUG else "")
-if not SECRET_KEY:
-    raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is not 1")
+# Nothing is signed that must outlive a process (no sessions, auth, CSRF or stored tokens), so
+# a per-process random key is safe when none is configured. Set DJANGO_SECRET_KEY to pin one.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or secrets.token_urlsafe(50)
 
-ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.vercel.app")
 
 INSTALLED_APPS = [
     "django.contrib.staticfiles",  # Swagger UI assets for /api/docs
