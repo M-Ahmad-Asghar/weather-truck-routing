@@ -1,5 +1,8 @@
 # Weather-Aware Truck Routing
 
+**Live:** <https://weather-truck-routing-blush.vercel.app> · API docs:
+<https://weather-truck-routing-blush.vercel.app/api/docs>
+
 The app plans a US truck trip, asks TomTom for up to three truck routes, and checks the forecast
 weather at the hour the truck is expected at each checkpoint. It then scores every route with
 explicit wind, rain, snow and load rules, and recommends one. The map shows the routes, the
@@ -114,6 +117,14 @@ cd frontend && npm test && npm run typecheck && npm run lint
 
 The response states its units in the field names (`distance_mi`, `wind_mph`, `rain_in_hr`).
 All instants are UTC ISO strings, and each checkpoint carries its own IANA time zone.
+
+## Deployment
+
+One Vercel project (Hobby, free) with two [Services](https://vercel.com/docs/services), set up in
+the root `vercel.json`: `/api/*` goes to the Django service and every other path to the Vite
+build. Both share one domain, so the browser calls `/api` same-origin and needs no CORS. The only
+environment variable is `TOMTOM_API_KEY`. WhiteNoise serves the Swagger UI assets under
+`/api/static/`.
 
 ## Design notes
 
